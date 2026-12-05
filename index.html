@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presidential Detailing Studio — Instant Quote Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & LUXURY AUTOMOTIVE THEME
+       ========================================================================= */
+    :root {
+      --bg-obsidian: #0b0d12;
+      --bg-card: #141821;
+      --bg-card-hover: #1a202c;
+      --bg-elevated: #1c222e;
+      --border-crisp: #242a38;
+      --border-hover: #353e52;
+
+      --gold: #d4af37;
+      --gold-hover: #e5c354;
+      --gold-soft: rgba(212, 175, 55, 0.12);
+      --gold-border: rgba(212, 175, 55, 0.55);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8b95a5;
+      --danger: #ef4444;
+      --success: #10b981;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-card: 0 12px 32px -10px rgba(0, 0, 0, 0.65);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: 112px;
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        padding-bottom: 48px;
+      }
+    }
+
+    /* Subtle Ambient Gold Glow */
+    .ambient-glow {
+      position: fixed;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 720px;
+      max-width: 100vw;
+      height: 360px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.14) 0%, rgba(11, 13, 18, 0) 70%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Demo Banner */
+    .demo-banner {
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.14), rgba(212, 175, 55, 0.06));
+      border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+      color: #f3e2a7;
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-align: center;
+      padding: 10px 16px;
+      letter-spacing: 0.01em;
+    }
+
+    .demo-banner.hidden {
+      display: none;
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 20px 16px 0;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 32px 24px 0;
+      }
+    }
+
+    /* Header */
+    .site-header {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-crisp);
+    }
+
+    @media (min-width: 640px) {
+      .site-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .brand-eyebrow .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .brand-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    @media (min-width: 640px) {
+      .brand-title {
+        font-size: 2rem;
+      }
+    }
+
+    .brand-subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .header-phone {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      text-decoration: none;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-crisp);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .header-phone:hover {
+      border-color: var(--gold-border);
+      background: var(--bg-card-hover);
+    }
+
+    .header-phone svg {
+      color: var(--gold);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      margin-top: 28px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1.45fr 1fr;
+        gap: 32px;
+      }
+    }
+
+    .configurator-col {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* Section Headings */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .step-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .section-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Step 1: Vehicle Size Cards */
+    .vehicle-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .vehicle-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .vehicle-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-crisp);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.18s ease;
+      color: var(--text-primary);
+      font-family: inherit;
+    }
+
+    .vehicle-card:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .vehicle-card.selected {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.12) 0%, rgba(20, 24, 33, 0.95) 100%);
+      box-shadow: 0 0 0 1px var(--gold), var(--shadow-card);
+    }
+
+    .vehicle-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .vehicle-icon {
+      color: var(--text-muted);
+      transition: color 0.18s ease;
+    }
+
+    .vehicle-card.selected .vehicle-icon {
+      color: var(--gold);
+    }
+
+    .vehicle-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-crisp);
+    }
+
+    .vehicle-card.selected .vehicle-pill {
+      background: var(--gold);
+      color: #0b0d12;
+      border-color: var(--gold);
+    }
+
+    .vehicle-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .vehicle-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Step 2: Category Tabs */
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 1 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-crisp);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #0b0d12;
+      font-weight: 700;
+    }
+
+    .tab-count {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(11, 13, 18, 0.22);
+      color: inherit;
+    }
+
+    .tab-btn:not(.active) .tab-count {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    /* Service Cards */
+    .services-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .service-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-crisp);
+      border-radius: var(--radius-md);
+      transition: all 0.18s ease;
+      overflow: hidden;
+    }
+
+    .service-card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .service-card.selected {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.09) 0%, var(--bg-card) 65%);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .service-main {
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .service-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 1.5px solid #475569;
+      background: var(--bg-obsidian);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .service-card.selected .check-box {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #0b0d12;
+    }
+
+    .service-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .service-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .popular-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--gold);
+      color: #0b0d12;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .service-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 5px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .duration-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .service-price-col {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .service-price-label {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .service-price {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    /* Expandable "What's Included" */
+    .service-footer {
+      border-top: 1px solid rgba(36, 42, 56, 0.7);
+      padding: 0 16px;
+      background: rgba(11, 13, 18, 0.32);
+    }
+
+    .details-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .details-toggle:hover {
+      color: var(--gold);
+    }
+
+    .details-toggle svg {
+      transition: transform 0.2s ease;
+    }
+
+    .details-toggle[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    .details-content {
+      display: none;
+      padding-bottom: 14px;
+    }
+
+    .details-content.open {
+      display: block;
+    }
+
+    .details-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .details-list {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px 16px;
+      }
+    }
+
+    .details-list li {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      line-height: 1.4;
+    }
+
+    .details-list li::before {
+      content: "•";
+      color: var(--gold);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Step 3: Condition Add-on Chips */
+    .addons-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .addon-chip {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-crisp);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 11px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.18s ease;
+    }
+
+    .addon-chip:hover {
+      border-color: var(--border-hover);
+      color: var(--text-primary);
+    }
+
+    .addon-chip.selected {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--text-primary);
+    }
+
+    .addon-chip .chip-price {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    /* Right Column: Estimate Summary Card */
+    .summary-col {
+      position: static;
+    }
+
+    @media (min-width: 1024px) {
+      .summary-col {
+        position: sticky;
+        top: 24px;
+      }
+    }
+
+    .summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-crisp);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .summary-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-crisp);
+    }
+
+    .summary-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .summary-total {
+      font-size: 2.15rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+
+    .summary-duration-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-crisp);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    .summary-duration-pill svg {
+      color: var(--gold);
+    }
+
+    .summary-section {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-crisp);
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .summary-row strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .selected-items-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .selected-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(11, 13, 18, 0.45);
+      border: 1px solid rgba(36, 42, 56, 0.9);
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+    }
+
+    .selected-item-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .selected-item-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .selected-item-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .selected-item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .selected-item-price {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .remove-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border-crisp);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      line-height: 1;
+      transition: all 0.15s ease;
+    }
+
+    .remove-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 18px 12px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      border: 1px dashed var(--border-crisp);
+      border-radius: var(--radius-sm);
+      margin-top: 10px;
+    }
+
+    /* Action Buttons */
+    .cta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--gold);
+      color: #0b0d12;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.12s ease, opacity 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-crisp);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold-border);
+      background: var(--bg-card-hover);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .disclaimer {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 12px;
+      line-height: 1.4;
+    }
+
+    /* Mobile Sticky Bottom Bar */
+    .mobile-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 13, 18, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-crisp);
+      padding: 12px 16px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (min-width: 1024px) {
+      .mobile-bar {
+        display: none;
+      }
+    }
+
+    .mobile-bar-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .mobile-bar-price {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .mobile-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mobile-bar-btn {
+      background: var(--gold);
+      color: #0b0d12;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mobile-bar-btn.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--gold-border);
+      color: var(--text-primary);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast svg {
+      color: var(--success);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Demo Banner (Controlled by CONFIG.showDemoBadge) -->
+  <div id="demo-banner" class="demo-banner">
+    Custom Interactive Quote Demo for Presidential Detailing Studio — Sample pricing shown (easily editable).
+  </div>
+
+  <div class="container">
+
+    <!-- Header -->
+    <header class="site-header">
+      <div>
+        <div class="brand-eyebrow">
+          <span class="dot"></span>
+          <span id="biz-location">Tenafly, NJ • Mobile &amp; Studio</span>
+        </div>
+        <h1 id="biz-name" class="brand-title">Presidential Detailing Studio</h1>
+        <p class="brand-subtitle">Select your vehicle and services below for an instant price &amp; time estimate.</p>
+      </div>
+      <a id="header-phone" href="tel:2012400493" class="header-phone">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+        <span id="header-phone-display">(201) 240-0493</span>
+      </a>
+    </header>
+
+    <!-- Main 2-Column Layout -->
+    <main class="main-grid">
+
+      <!-- Left Column: Steps 1, 2, 3 -->
+      <div class="configurator-col">
+
+        <!-- STEP 1: Vehicle Size -->
+        <section aria-labelledby="step1-heading">
+          <div class="section-header">
+            <h2 id="step1-heading" class="section-title">
+              <span class="step-badge">1</span>
+              Select Vehicle Size
+            </h2>
+          </div>
+          <div id="vehicle-grid" class="vehicle-grid"></div>
+        </section>
+
+        <!-- STEP 2: Categorized Services -->
+        <section aria-labelledby="step2-heading">
+          <div class="section-header">
+            <h2 id="step2-heading" class="section-title">
+              <span class="step-badge">2</span>
+              Choose Services
+            </h2>
+            <span class="section-hint">Select one or more</span>
+          </div>
+
+          <div id="tabs-bar" class="tabs-bar" role="tablist"></div>
+          <div id="services-list" class="services-list"></div>
+        </section>
+
+        <!-- STEP 3: Optional Vehicle Condition Add-ons -->
+        <section aria-labelledby="step3-heading">
+          <div class="section-header">
+            <h2 id="step3-heading" class="section-title">
+              <span class="step-badge">3</span>
+              Vehicle Condition Add-Ons
+            </h2>
+            <span class="section-hint">Optional</span>
+          </div>
+          <div id="addons-wrap" class="addons-wrap"></div>
+        </section>
+
+      </div>
+
+      <!-- Right Column: Sticky Estimate Summary -->
+      <aside id="estimate-summary" class="summary-col" aria-label="Estimate Summary">
+        <div class="summary-card">
+          <div class="summary-header">
+            <div>
+              <div class="summary-label">Estimated Total</div>
+              <div id="summary-total" class="summary-total">$0</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="summary-label">Est. Duration</div>
+              <div class="summary-duration-pill">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span id="summary-duration">0 min</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Vehicle & Services -->
+          <div class="summary-section">
+            <div class="summary-row">
+              <span>Vehicle Size</span>
+              <strong id="summary-vehicle">Sedan / Coupe</strong>
+            </div>
+            <div id="summary-items-container"></div>
+          </div>
+
+          <!-- Primary & Secondary CTAs -->
+          <div class="cta-stack">
+            <a id="sms-cta" href="#" class="btn-primary disabled">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>Text Estimate to Book</span>
+            </a>
+
+            <button id="copy-cta" type="button" class="btn-secondary" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>Copy Estimate</span>
+            </button>
+          </div>
+
+          <p class="disclaimer">
+            Estimated total — final price confirmed upon vehicle inspection.
+          </p>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- Mobile Sticky Bottom Estimate Bar -->
+  <div class="mobile-bar" role="region" aria-label="Mobile Estimate Bar">
+    <div>
+      <div class="mobile-bar-meta">
+        <span id="mobile-count">0 selected</span> • <span id="mobile-duration">0 min</span>
+      </div>
+      <div id="mobile-total" class="mobile-bar-price">$0</div>
+    </div>
+    <div class="mobile-bar-actions">
+      <a id="mobile-sms-cta" href="#" class="mobile-bar-btn disabled">Text to Book</a>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    <span id="toast-text">Copied!</span>
+  </div>
+
+  <script>
+    /* =========================================================================
+       10-SECOND CUSTOMIZATION CONFIG
+       Edit business info, phone number, vehicle multipliers/adjustments,
+       or any service price right here.
+       ========================================================================= */
+    const CONFIG = {
+      businessName: "Presidential Detailing Studio",
+      locationLabel: "Tenafly, NJ • Mobile & Studio",
+      phoneDisplay: "(201) 240-0493",
+      phoneRaw: "2012400493",
+      showDemoBadge: true, // Set to false when going live on client's site
+
+      // Step 1: Vehicle Size Options
+      // `standardAdj` applies to regular detailing/wash services.
+      vehicles: [
+        { id: "sedan", label: "Sedan / Coupe", sub: "2-door & 4-door cars", standardAdj: 0, icon: "sedan" },
+        { id: "midsize", label: "Midsize SUV / Crossover", sub: "2-row SUVs & wagons", standardAdj: 25, icon: "suv" },
+        { id: "large", label: "Large SUV / Truck / Minivan", sub: "3-row SUVs, pickups & vans", standardAdj: 50, icon: "truck" }
+      ],
+
+      // Realistic Northern NJ vehicle-size price adjustments per service tier
+      sizeAdjustmentsByTier: {
+        standard:   { sedan: 0, midsize: 25,  large: 50 },   // Detailing & Wash
+        flat:       { sedan: 0, midsize: 10,  large: 20 },   // Exterior Wash / Snow Removal
+        correction: { sedan: 0, midsize: 75,  large: 150 },  // Paint Correction
+        ceramic:    { sedan: 0, midsize: 100, large: 200 },  // Ceramic Coating
+        ppf:        { sedan: 0, midsize: 150, large: 300 }   // Full Front End PPF
+      },
+
+      // Step 2: Categorized Tabs
+      tabs: [
+        { id: "detailing", label: "Detailing & Wash" },
+        { id: "correction", label: "Paint Correction" },
+        { id: "protection", label: "Protection & Specialty" }
+      ],
+
+      // Exact 12 Services from Presidential Detailing Studio
+      services: [
+        // --- TAB 1: DETAILING & WASH ---
+        {
+          id: "exterior-wash",
+          tab: "detailing",
+          name: "Exterior Wash",
+          durationText: "30 min",
+          durationMins: 30,
+          hasPlus: false,
+          basePrice: 45,
+          tier: "flat",
+          includes: [
+            "Foam Wash + Wax",
+            "Hand Wash & Dry With Microfiber Mitts/Towels",
+            "Wipe Down Door Jams",
+            "Tire Dressing",
+            "Clean Windows"
+          ]
+        },
+        {
+          id: "level-1",
+          tab: "detailing",
+          name: "Level 1",
+          durationText: "1 hr+",
+          durationMins: 60,
+          hasPlus: true,
+          basePrice: 95,
+          tier: "standard",
+          includes: [
+            "Foam wash+wax",
+            "Hand wash and dry with microfiber mitts/towels",
+            "Vacuum interior/trunk",
+            "Rubber mats washed",
+            "Wipe down door jams, dashboard, and interior trim",
+            "Tire dressing"
+          ]
+        },
+        {
+          id: "level-2",
+          tab: "detailing",
+          name: "Level 2",
+          durationText: "1 hr 30 min+",
+          durationMins: 90,
+          hasPlus: true,
+          basePrice: 145,
+          tier: "standard",
+          includes: [
+            "Hydro Ceramic Foam Wash",
+            "Hand wash and dry with microfiber mitts/towels",
+            "Clay bar treatment",
+            "Interior/Trunk vacuum",
+            "Rubber mats washed",
+            "Wipe down door jams, dashboard, and interior trim",
+            "Steam clean interior",
+            "Hydro Ceramic spray wax",
+            "Tire dressing"
+          ]
+        },
+        {
+          id: "level-3",
+          tab: "detailing",
+          name: "Level 3 (Exterior Detail — Wax or Polish)",
+          durationText: "2 hr+",
+          durationMins: 120,
+          hasPlus: true,
+          basePrice: 185,
+          tier: "standard",
+          includes: [
+            "Foam wash",
+            "Paint Decontamination",
+            "Clay bar treatment",
+            "Presidential Wax & Seal",
+            "Vacuum Interior",
+            "Tire dressing"
+          ]
+        },
+        {
+          id: "level-4",
+          tab: "detailing",
+          name: "Level 4 (Deep Interior Clean + Exterior Wash)",
+          durationText: "2 hr+",
+          durationMins: 120,
+          hasPlus: true,
+          basePrice: 215,
+          tier: "standard",
+          includes: [
+            "Foam wash",
+            "Hand wash and dry with microfiber mitts/towels",
+            "Vacuum, Shampoo & Extraction of seats & Rugs",
+            "Steam clean interior",
+            "Rubber mats washed",
+            "Cleaning & conditioning of door jams, dashboard & interior trim",
+            "Tire dressing"
+          ]
+        },
+        {
+          id: "level-5",
+          tab: "detailing",
+          name: "Level 5 (Full Detail)",
+          durationText: "3 hr+",
+          durationMins: 180,
+          hasPlus: true,
+          basePrice: 295,
+          tier: "standard",
+          badge: "Most Popular",
+          includes: [
+            "Hydro Ceramic foam wash",
+            "Hand wash and dry with microfiber mitts/towels",
+            "Paint decontamination",
+            "Clay Bar treatment",
+            "Polish/Sealant",
+            "Interior/Trunk vacuum extraction",
+            "Rubber mats washed",
+            "Vacuum, Shampoo & Extraction of seats & Rugs",
+            "Wipe down door jams, dashboard, interior trim, and cup holders",
+            "Steam clean interior",
+            "Tire Dressing"
+          ]
+        },
+
+        // --- TAB 2: PAINT CORRECTION ---
+        {
+          id: "pc-level-1",
+          tab: "correction",
+          name: "Paint Correction Level 1 “Paint Enhancement”",
+          durationText: "2 hr 30 min+",
+          durationMins: 150,
+          hasPlus: true,
+          basePrice: 350,
+          tier: "correction",
+          includes: [
+            "Foam wash",
+            "Paint decon",
+            "Clay bar treatment",
+            "Presidential Polish & 6 month Sealant",
+            "Vacuum Interior",
+            "Tire dressing"
+          ]
+        },
+        {
+          id: "pc-level-2",
+          tab: "correction",
+          name: "Paint Correction Level 2 “1 Step Paint Correction”",
+          durationText: "3 hr 30 min+",
+          durationMins: 210,
+          hasPlus: true,
+          basePrice: 525,
+          tier: "correction",
+          includes: [
+            "Foam wash",
+            "Paint decon",
+            "Clay bar treatment",
+            "Presidential 1 Step Polish & 1 year Sealant",
+            "Vacuum Interior",
+            "Tire dressing"
+          ]
+        },
+        {
+          id: "pc-level-3",
+          tab: "correction",
+          name: "Paint Correction Level 3 “2 Step Paint Correction”",
+          durationText: "5 hr 30 min+",
+          durationMins: 330,
+          hasPlus: true,
+          basePrice: 750,
+          tier: "correction",
+          includes: [
+            "Foam wash",
+            "Paint decon",
+            "Clay bar treatment",
+            "Presidential 2 step Compound/Polish & 1 yr Sealant",
+            "Vacuum Interior",
+            "6 month tire coating"
+          ]
+        },
+
+        // --- TAB 3: PROTECTION & SPECIALTY ---
+        {
+          id: "ceramic-4yr",
+          tab: "protection",
+          name: "Ceramic Coating (4 Year Protection)",
+          durationText: "7 hr 30 min",
+          durationMins: 450,
+          hasPlus: false,
+          basePrice: 599,
+          startingLabel: "Starting at",
+          tier: "ceramic",
+          includes: [
+            "Signature Foam Bath & Paint Prep (deep snow foam wash & chemical decontamination)",
+            "4 Years of Unmatched Protection (UV rays, bird droppings, tree sap, contaminants)",
+            "Hydrophobic Finish for effortless routine washes"
+          ]
+        },
+        {
+          id: "front-ppf",
+          tab: "protection",
+          name: "Full Front End PPF",
+          durationText: "8 hr 30 min",
+          durationMins: 510,
+          hasPlus: false,
+          basePrice: 1750,
+          tier: "ppf",
+          includes: [
+            "Paint Protection Film coverage for full front end (bumper, hood, fenders, mirrors) against rock chips and road debris"
+          ]
+        },
+        {
+          id: "snow-removal",
+          tab: "protection",
+          name: "Snow Removal",
+          durationText: "30 min",
+          durationMins: 30,
+          hasPlus: false,
+          basePrice: 40,
+          tier: "flat",
+          includes: [
+            "Safe, scratch-free snow and ice clearing from vehicle exterior and glass"
+          ]
+        }
+      ],
+
+      // Step 3: Optional Condition Add-ons
+      addons: [
+        { id: "pet-hair", name: "Pet Hair Removal", price: 40, durationMins: 30 },
+        { id: "stain-odor", name: "Heavy Stain / Odor Treatment", price: 50, durationMins: 45 }
+      ]
+    };
+
+    /* =========================================================================
+       APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      vehicleId: "sedan",
+      activeTab: "detailing",
+      selectedServices: new Set(["level-5"]), // Pre-select Most Popular so quote feels alive immediately
+      selectedAddons: new Set(),
+      expandedDetails: new Set()
+    };
+
+    /* =========================================================================
+       CLEAN INLINE SVG VEHICLE ICONS
+       ========================================================================= */
+    const VEHICLE_SVGS = {
+      sedan: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 13l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v4a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4z"/><circle cx="7.5" cy="14" r="1.2"/><circle cx="16.5" cy="14" r="1.2"/></svg>`,
+      suv: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l1.5-5.5A2 2 0 0 1 6.4 6h10.2a2 2 0 0 1 1.9 1.4L20 12l1 1.5V17a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4z"/><path d="M6 11h12"/><circle cx="7.5" cy="14" r="1.2"/><circle cx="16.5" cy="14" r="1.2"/></svg>`,
+      truck: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h11V7a1 1 0 0 1 1-1h3.5a2 2 0 0 1 1.8 1.1L21 11v6a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-5z"/><circle cx="6.5" cy="15" r="1.2"/><circle cx="17.5" cy="15" r="1.2"/></svg>`
+    };
+
+    /* =========================================================================
+       PRICING & DURATION HELPERS
+       ========================================================================= */
+    function getServicePrice(service, vehicleId) {
+      const tierMap = CONFIG.sizeAdjustmentsByTier[service.tier] || CONFIG.sizeAdjustmentsByTier.standard;
+      const adj = tierMap[vehicleId] || 0;
+      return service.basePrice + adj;
+    }
+
+    function formatCurrency(amount) {
+      return "$" + amount.toLocaleString("en-US");
+    }
+
+    function formatDuration(totalMins, hasPlus) {
+      if (totalMins <= 0) return "0 min";
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      const parts = [];
+      if (hrs > 0) parts.push(`${hrs} hr`);
+      if (mins > 0) parts.push(`${mins} min`);
+      return parts.join(" ") + (hasPlus ? "+" : "");
+    }
+
+    function getEstimateData() {
+      const vehicle = CONFIG.vehicles.find(v => v.id === state.vehicleId);
+      const services = CONFIG.services.filter(s => state.selectedServices.has(s.id));
+      const addons = CONFIG.addons.filter(a => state.selectedAddons.has(a.id));
+
+      let totalPrice = 0;
+      let totalMins = 0;
+      let hasPlus = false;
+
+      services.forEach(s => {
+        totalPrice += getServicePrice(s, state.vehicleId);
+        totalMins += s.durationMins;
+        if (s.hasPlus) hasPlus = true;
+      });
+
+      addons.forEach(a => {
+        totalPrice += a.price;
+        totalMins += a.durationMins;
+      });
+
+      return {
+        vehicle,
+        services,
+        addons,
+        totalPrice,
+        durationText: formatDuration(totalMins, hasPlus),
+        totalItemsCount: services.length + addons.length
+      };
+    }
+
+    function buildBookingMessage(data) {
+      const serviceNames = data.services.map(s => s.name).join(", ") || "None";
+      const addonNames = data.addons.map(a => a.name).join(", ");
+      const lines = [
+        `Hi ${CONFIG.businessName}! I'd like to book an appointment:`,
+        `Vehicle: ${data.vehicle.label}`,
+        `Services: ${serviceNames}`
+      ];
+      if (addonNames) {
+        lines.push(`Add-ons: ${addonNames}`);
+      }
+      lines.push(`Est. Total: ${formatCurrency(data.totalPrice)} (${data.durationText})`);
+      lines.push(`When is your next available slot?`);
+      return lines.join("\n");
+    }
+
+    /* =========================================================================
+       RENDER FUNCTIONS
+       ========================================================================= */
+    function initHeaderAndBanner() {
+      document.getElementById("biz-name").textContent = CONFIG.businessName;
+      document.getElementById("biz-location").textContent = CONFIG.locationLabel;
+      document.getElementById("header-phone-display").textContent = CONFIG.phoneDisplay;
+      document.getElementById("header-phone").href = `tel:${CONFIG.phoneRaw}`;
+
+      const banner = document.getElementById("demo-banner");
+      if (!CONFIG.showDemoBadge) {
+        banner.classList.add("hidden");
+      }
+    }
+
+    function renderVehicles() {
+      const container = document.getElementById("vehicle-grid");
+      container.innerHTML = CONFIG.vehicles.map(v => {
+        const isSelected = state.vehicleId === v.id;
+        return `
+          <button type="button" class="vehicle-card ${isSelected ? "selected" : ""}" data-vehicle="${v.id}">
+            <div class="vehicle-top">
+              <div class="vehicle-icon">${VEHICLE_SVGS[v.icon]}</div>
+              <span class="vehicle-pill">${v.standardAdj === 0 ? "+$0" : `+$${v.standardAdj}`}</span>
+            </div>
+            <div>
+              <div class="vehicle-name">${v.label}</div>
+              <div class="vehicle-sub">${v.sub}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-vehicle]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.vehicleId = btn.dataset.vehicle;
+          renderAll();
+        });
+      });
+    }
+
+    function renderTabs() {
+      const container = document.getElementById("tabs-bar");
+      container.innerHTML = CONFIG.tabs.map(tab => {
+        const isActive = state.activeTab === tab.id;
+        const selectedInTab = CONFIG.services.filter(
+          s => s.tab === tab.id && state.selectedServices.has(s.id)
+        ).length;
+
+        return `
+          <button type="button" role="tab" aria-selected="${isActive}" class="tab-btn ${isActive ? "active" : ""}" data-tab="${tab.id}">
+            <span>${tab.label}</span>
+            ${selectedInTab > 0 ? `<span class="tab-count">${selectedInTab}</span>` : ""}
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.dataset.tab;
+          renderTabs();
+          renderServices();
+        });
+      });
+    }
+
+    function renderServices() {
+      const container = document.getElementById("services-list");
+      const tabServices = CONFIG.services.filter(s => s.tab === state.activeTab);
+
+      container.innerHTML = tabServices.map(s => {
+        const isSelected = state.selectedServices.has(s.id);
+        const isExpanded = state.expandedDetails.has(s.id);
+        const price = getServicePrice(s, state.vehicleId);
+
+        return `
+          <article class="service-card ${isSelected ? "selected" : ""}">
+            <div class="service-main" data-toggle-service="${s.id}" role="checkbox" aria-checked="${isSelected}" tabindex="0">
+              <div class="service-left">
+                <div class="check-box" aria-hidden="true">
+                  ${isSelected ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
+                </div>
+                <div>
+                  <div class="service-title-row">
+                    <span class="service-name">${s.name}</span>
+                    ${s.badge ? `<span class="popular-badge">${s.badge}</span>` : ""}
+                  </div>
+                  <div class="service-meta">
+                    <span class="duration-tag">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                      ${s.durationText}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="service-price-col">
+                ${s.startingLabel ? `<span class="service-price-label">${s.startingLabel}</span>` : ""}
+                <span class="service-price">${formatCurrency(price)}</span>
+              </div>
+            </div>
+
+            <div class="service-footer">
+              <button type="button" class="details-toggle" data-toggle-details="${s.id}" aria-expanded="${isExpanded}">
+                <span>What's included (${s.includes.length})</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </button>
+              <div class="details-content ${isExpanded ? "open" : ""}">
+                <ul class="details-list">
+                  ${s.includes.map(item => `<li>${item}</li>`).join("")}
+                </ul>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // Toggle service selection
+      container.querySelectorAll("[data-toggle-service]").forEach(el => {
+        const handleToggle = () => {
+          const id = el.dataset.toggleService;
+          if (state.selectedServices.has(id)) {
+            state.selectedServices.delete(id);
+          } else {
+            state.selectedServices.add(id);
+          }
+          renderAll();
+        };
+        el.addEventListener("click", handleToggle);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleToggle();
+          }
+        });
+      });
+
+      // Toggle "What's included" dropdown
+      container.querySelectorAll("[data-toggle-details]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.toggleDetails;
+          if (state.expandedDetails.has(id)) {
+            state.expandedDetails.delete(id);
+          } else {
+            state.expandedDetails.add(id);
+          }
+          renderServices();
+        });
+      });
+    }
+
+    function renderAddons() {
+      const container = document.getElementById("addons-wrap");
+      container.innerHTML = CONFIG.addons.map(a => {
+        const isSelected = state.selectedAddons.has(a.id);
+        return `
+          <button type="button" class="addon-chip ${isSelected ? "selected" : ""}" data-addon="${a.id}" aria-pressed="${isSelected}">
+            <span>${a.name}</span>
+            <span class="chip-price">+${formatCurrency(a.price)}</span>
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-addon]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.addon;
+          if (state.selectedAddons.has(id)) {
+            state.selectedAddons.delete(id);
+          } else {
+            state.selectedAddons.add(id);
+          }
+          renderAll();
+        });
+      });
+    }
+
+    function renderSummary() {
+      const data = getEstimateData();
+
+      document.getElementById("summary-total").textContent = formatCurrency(data.totalPrice);
+      document.getElementById("summary-duration").textContent = data.durationText;
+      document.getElementById("summary-vehicle").textContent = data.vehicle.label;
+
+      // Mobile sticky bar
+      document.getElementById("mobile-total").textContent = formatCurrency(data.totalPrice);
+      document.getElementById("mobile-duration").textContent = data.durationText;
+      document.getElementById("mobile-count").textContent = `${data.services.length} service${data.services.length === 1 ? "" : "s"}`;
+
+      const itemsContainer = document.getElementById("summary-items-container");
+      const hasSelections = data.services.length > 0 || data.addons.length > 0;
+
+      if (!hasSelections) {
+        itemsContainer.innerHTML = `<div class="empty-state">Select one or more services above to build your instant estimate.</div>`;
+      } else {
+        const serviceRows = data.services.map(s => `
+          <li class="selected-item">
+            <div class="selected-item-info">
+              <span class="selected-item-name">${s.name}</span>
+              <span class="selected-item-sub">${s.durationText}</span>
+            </div>
+            <div class="selected-item-right">
+              <span class="selected-item-price">${formatCurrency(getServicePrice(s, state.vehicleId))}</span>
+              <button type="button" class="remove-btn" data-remove-service="${s.id}" aria-label="Remove ${s.name}">&times;</button>
+            </div>
+          </li>
+        `).join("");
+
+        const addonRows = data.addons.map(a => `
+          <li class="selected-item">
+            <div class="selected-item-info">
+              <span class="selected-item-name">${a.name}</span>
+              <span class="selected-item-sub">Condition Add-On</span>
+            </div>
+            <div class="selected-item-right">
+              <span class="selected-item-price">${formatCurrency(a.price)}</span>
+              <button type="button" class="remove-btn" data-remove-addon="${a.id}" aria-label="Remove ${a.name}">&times;</button>
+            </div>
+          </li>
+        `).join("");
+
+        itemsContainer.innerHTML = `<ul class="selected-items-list">${serviceRows}${addonRows}</ul>`;
+
+        itemsContainer.querySelectorAll("[data-remove-service]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.selectedServices.delete(btn.dataset.removeService);
+            renderAll();
+          });
+        });
+
+        itemsContainer.querySelectorAll("[data-remove-addon]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.selectedAddons.delete(btn.dataset.removeAddon);
+            renderAll();
+          });
+        });
+      }
+
+      // Update SMS URI & CTA states
+      const smsCta = document.getElementById("sms-cta");
+      const mobileSmsCta = document.getElementById("mobile-sms-cta");
+      const copyCta = document.getElementById("copy-cta");
+
+      if (data.services.length > 0) {
+        const message = buildBookingMessage(data);
+        const smsHref = `sms:${CONFIG.phoneRaw}?&body=${encodeURIComponent(message)}`;
+        smsCta.href = smsHref;
+        mobileSmsCta.href = smsHref;
+        smsCta.classList.remove("disabled");
+        mobileSmsCta.classList.remove("disabled");
+        copyCta.disabled = false;
+      } else {
+        smsCta.href = "#";
+        mobileSmsCta.href = "#";
+        smsCta.classList.add("disabled");
+        mobileSmsCta.classList.add("disabled");
+        copyCta.disabled = true;
+      }
+    }
+
+    function renderAll() {
+      renderVehicles();
+      renderTabs();
+      renderServices();
+      renderAddons();
+      renderSummary();
+    }
+
+    /* =========================================================================
+       CLIPBOARD COPY & TOAST
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2400);
+    }
+
+    document.getElementById("copy-cta").addEventListener("click", () => {
+      const data = getEstimateData();
+      if (data.services.length === 0) return;
+
+      const text = buildBookingMessage(data);
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+
+      try {
+        document.execCommand("copy");
+        showToast("Copied! Ready to paste into Text or DM.");
+      } catch (err) {
+        showToast("Could not copy automatically.");
+      }
+
+      document.body.removeChild(textarea);
+    });
+
+    // Initialize Application
+    initHeaderAndBanner();
+    renderAll();
+  </script>
+</body>
+</html>
